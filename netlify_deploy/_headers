@@ -1,0 +1,7 @@
+/cansat_model.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/earth_texture.jpg
+  Content-Type: image/jpeg
+  Cache-Control: public, max-age=86400

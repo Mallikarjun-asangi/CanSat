@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTINEL — Live 3D Satellite Telemetry</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- ========== MINIMALIST BLACK WELCOME LOADER ========== -->
+  <div id="boot-screen" class="boot-screen" role="dialog" aria-label="SENTINEL loading">
+    <div class="boot-box">
+      <div class="boot-logo-row">
+        <span class="atlas-ring-icon" aria-hidden="true"></span>
+        <h2 class="boot-brand">SENTI<span>NEL</span></h2>
+      </div>
+      <p class="boot-tagline">Live 3D satellite telemetry · 433 MHz LoRa</p>
+      <div class="boot-track">
+        <div id="boot-progress-bar" class="boot-fill"></div>
+      </div>
+      <p id="boot-status" class="boot-caption">Initializing telemetry · 0%</p>
+      <button type="button" id="btn-enter-hud" class="boot-skip">Enter SENTINEL</button>
+    </div>
+  </div>
+
+  <!-- ========== FULL-SCREEN 3D SPACE CANVAS ========== -->
+  <div id="app-shell" class="atlas-shell is-hidden">
+    <canvas id="space-canvas" class="space-canvas"></canvas>
+
+    <div class="top-vignette" aria-hidden="true"></div>
+    <div class="bottom-vignette" aria-hidden="true"></div>
+
+    <!-- ========== TOP FLOATING NAVIGATION BAR ========== -->
+    <header class="atlas-header">
+      <div class="header-left">
+        <div class="brand-row">
+          <span class="atlas-ring-icon sm" aria-hidden="true"></span>
+          <h1>SENTI<span>NEL</span></h1>
+          <span id="signal-badge" class="sig-chip sig-off">
+            <span class="dot"></span>
+            <span id="signal-text">NO SIGNAL</span>
+          </span>
+        </div>
+        <p class="brand-meta">
+          <span id="source-detail">Connecting /dev/ttyACM0…</span>
+          <span class="sep">·</span>
+          <span id="meta-rx">0 packets</span>
+          <span class="sep">·</span>
+          <span id="meta-rate">0.0 Hz</span>
+          <span class="sep">·</span>
+          <span id="log-file" title="Active CSV log">CSV: —</span>
+        </p>
+      </div>
+
+      <!-- Center Mode Switcher -->
+      <nav class="mode-switcher" aria-label="SENTINEL view modes">
+        <button type="button" class="mode-pill active" data-mode="cansat">Sentinel 3D</button>
+        <button type="button" class="mode-pill" data-mode="earth">Earth orbit</button>
+        <button type="button" class="mode-pill" data-mode="map">GPS map</button>
+        <button type="button" class="mode-pill" data-mode="graphs">Dashboard</button>
+        <button type="button" class="mode-pill" data-mode="log">Telemetry log</button>
+      </nav>
+
+      <div class="header-right">
+        <span id="flight-status" class="phase-chip status-waiting">WAITING FOR DATA</span>
+        <button type="button" id="btn-toggle-hud" class="ghost-btn" title="Show/hide side panels">Panels</button>
+        <button type="button" id="btn-replay-boot" class="ghost-btn" title="Replay intro loader">Intro</button>
+      </div>
+    </header>
+
+    <!-- ========== LEFT FLOATING TELEMETRY CARDS (3D MODES) ========== -->
+    <aside id="left-dock" class="float-dock left-dock">
+      <div class="glass-card">
+        <div class="glass-row header-row">
+          <span class="row-k">LIVE FLIGHT</span>
+          <span id="sub-asl" class="row-dim">ASL — m</span>
+        </div>
+        <div class="hero-metric">
+          <span id="val-alt">—</span><small>m</small>
+        </div>
+        <div class="metric-subline">
+          <span>Descent <strong id="val-descent" class="text-amber">—</strong> m/s</span>
+          <span class="sep">·</span>
+          <span>Apogee <strong id="val-max-alt">—</strong> m</span>
+        </div>
+        <button type="button" id="sim-attitude-pill" class="attitude-pill att-asc" title="Click to toggle Ascending / Descending 3D posture">
+          <span id="sim-attitude-arrow" class="att-arrow">▲</span>
+          <span id="sim-attitude-label">ASCENDING</span>
+          <span id="sim-attitude-timer" class="att-timer">00:00 / 02:00</span>
+        </button>
+      </div>
+
+      <div class="glass-card list-card">
+        <div class="list-item">
+          <span class="item-k"><i class="dot dot-emerald"></i>Temperature</span>
+          <span class="item-v"><strong id="val-temp">—</strong> °C</span>
+        </div>
+        <div class="list-item">
+          <span class="item-k"><i class="dot dot-cyan"></i>Dew Point</span>
+          <span class="item-v"><strong id="val-dew">—</strong> °C</span>
+        </div>
+        <div class="list-item">
+          <span class="item-k"><i class="dot dot-violet"></i>Pressure</span>
+          <span class="item-v"><strong id="val-pres">—</strong> hPa</span>
+        </div>
+        <div class="list-item">
+          <span class="item-k"><i class="dot dot-sky"></i>Humidity</span>
+          <span class="item-v"><strong id="val-hum">—</strong> %</span>
+        </div>
+        <div class="list-item">
+          <span class="item-k"><i class="dot dot-zinc"></i>Air Density ρ</span>
+          <span class="item-v"><strong id="val-density">—</strong> kg/m³</span>
+        </div>
+      </div>
+
+      <div class="glass-card co2-card">
+        <div class="glass-row">
+          <span class="item-k"><i class="dot dot-lime"></i>Carbon Dioxide (CO₂)</span>
+          <em id="val-co2-status" class="co2-grade">—</em>
+        </div>
+        <div class="co2-main">
+          <strong id="val-co2" class="text-lime">—</strong><span>ppm</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== RIGHT FLOATING INSPECTOR & CONTROLS ========== -->
+    <aside id="right-dock" class="float-dock right-dock">
+      <div class="glass-card inspector-card">
+        <div class="sec-head">
+          <span>SYSTEMS</span>
+          <span id="met-clock" class="mono-dim">00:00:00</span>
+        </div>
+
+        <div class="sec-group">
+          <div class="sec-label">Power &amp; Radio</div>
+          <div class="chip-grid">
+            <div class="stat-chip" id="card-batt">
+              <i class="dot dot-emerald"></i>
+              <span>Batt <strong id="val-batt">—</strong>V</span>
+              <em id="batt-pct-tag">—</em>
+              <em id="batt-warn-tag" class="warn-txt hidden">LOW</em>
+            </div>
+            <div class="stat-chip">
+              <i class="dot dot-cyan"></i>
+              <span>RSSI <strong id="val-rssi">—</strong> dBm</span>
+            </div>
+            <div class="stat-chip">
+              <i class="dot dot-amber"></i>
+              <span>GPS <strong id="val-sats">0</strong> sats</span>
+            </div>
+            <div class="stat-chip">
+              <i class="dot dot-zinc"></i>
+              <span>Loss <strong id="val-loss-pct">0.0</strong>%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-group">
+          <div class="sec-label">GPS Position</div>
+          <div class="gps-box">
+            <div id="gps-coords" class="gps-coord-val">No GPS fix yet</div>
+            <div class="gps-sub">
+              <span>Range <strong id="sub-gps-dist">— m</strong></span>
+              <span class="sep">·</span>
+              <span>Lost <strong id="val-lost">0</strong></span>
+              <span class="sep">·</span>
+              <span>Bad <strong id="val-bad">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec-group">
+          <div class="sec-label">3D Layers</div>
+          <div class="chip-grid">
+            <button type="button" id="btn-layer-stars" class="filter-chip active"><i class="dot dot-cyan"></i>Stars</button>
+            <button type="button" id="btn-layer-rings" class="filter-chip active"><i class="dot dot-sky"></i>Orbit halo</button>
+            <button type="button" id="btn-wireframe" class="filter-chip"><i class="dot dot-amber"></i>Wireframe</button>
+            <button type="button" id="btn-spin-mode" class="filter-chip active"><i class="dot dot-emerald"></i>Auto-orbit</button>
+          </div>
+        </div>
+
+        <div class="sec-group">
+          <div class="sec-label">Mission Actions</div>
+          <div class="action-row">
+            <button type="button" id="btn-freeze" class="act-pill">Freeze</button>
+            <button type="button" id="btn-zero-alt" class="act-pill">Zero Alt</button>
+            <button type="button" id="btn-export-csv" class="act-pill act-accent">Export CSV</button>
+            <button type="button" id="btn-clear-data" class="act-pill act-danger">Clear</button>
+          </div>
+        </div>
+
+        <div class="sec-foot">
+          <span id="scene-hint">Drag to orbit · Scroll to zoom · Double-click to reset</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ========== BOTTOM FLOATING LIVE SPARKLINE BAR ========== -->
+    <footer id="bottom-dock" class="bottom-dock">
+      <div class="timeline-glass">
+        <div class="timeline-head">
+          <div class="timeline-legend">
+            <span class="tl-item"><i class="dot dot-cyan"></i>Altitude <strong id="tl-alt">— m</strong></span>
+            <span class="tl-item"><i class="dot dot-lime"></i>CO₂ <strong id="tl-co2">— ppm</strong></span>
+            <span class="tl-item"><i class="dot dot-emerald"></i>Temp <strong id="tl-temp">— °C</strong></span>
+          </div>
+          <span id="event-console-text" class="tl-status">Ready · Drag 3D view to inspect</span>
+        </div>
+        <div class="spark-stage">
+          <canvas id="spark-canvas"></canvas>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ========== OVERLAY VIEW: GPS MAP ========== -->
+    <section id="overlay-map" class="overlay-pane hidden">
+      <div class="overlay-glass full-pane">
+        <div class="pane-head">
+          <div class="pane-title">
+            <i class="dot dot-emerald"></i>
+            <span>Live GPS Track</span>
+            <span id="full-gps-coords" class="pane-coords">No GPS fix</span>
+          </div>
+          <div id="full-map-btns" class="pane-actions hidden">
+            <button type="button" id="full-zoom-in" class="act-pill">+</button>
+            <button type="button" id="full-zoom-out" class="act-pill">−</button>
+            <button type="button" id="full-fit" class="act-pill act-accent">Fit Track</button>
+          </div>
+        </div>
+        <div class="pane-body map-body">
+          <div id="full-map-empty" class="map-empty">
+            <div class="empty-orbit"></div>
+            <div class="empty-title">Waiting for GPS fix</div>
+            <div class="empty-sub">Map activates automatically on the first non-zero latitude &amp; longitude.</div>
+          </div>
+          <canvas id="full-map-canvas" class="hidden"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== OVERLAY VIEW: BORDERLESS DARK CARD ANALYTICS DASHBOARD ========== -->
+    <section id="overlay-graphs" class="overlay-pane hidden">
+      <div class="dash-canvas">
+        <!-- Floating Borderless KPI Cards -->
+        <div class="dash-kpi-strip">
+          <div class="kpi-item">
+            <span class="kpi-label"><i class="dot dot-cyan"></i>Altitude</span>
+            <span id="kpi-alt" class="kpi-val text-cyan">— m</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label"><i class="dot dot-amber"></i>Descent Rate</span>
+            <span id="kpi-descent" class="kpi-val text-amber">— m/s</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label"><i class="dot dot-emerald"></i>Temperature</span>
+            <span id="kpi-temp" class="kpi-val text-emerald">— °C</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label"><i class="dot dot-violet"></i>Pressure</span>
+            <span id="kpi-pres" class="kpi-val text-violet">— hPa</span>
+          </div>
+          <div class="kpi-item">
+            <span class="kpi-label"><i class="dot dot-sky"></i>Humidity</span>
+            <span id="kpi-hum" class="kpi-val text-sky">— %</span>
+          </div>
+          <div class="kpi-item kpi-co2">
+            <span class="kpi-label"><i class="dot dot-lime"></i>Carbon Dioxide (CO₂)</span>
+            <span id="kpi-co2" class="kpi-val text-lime">— ppm</span>
+          </div>
+        </div>
+
+        <!-- Hero Flight Dynamics Row (Borderless Floating Dark Cards) -->
+        <div class="dash-hero-band">
+          <div class="dash-chart-slot hero-primary">
+            <div class="slot-head">
+              <span class="slot-title"><i class="dot dot-cyan"></i>Altitude Profile</span>
+              <span id="hdr-alt" class="slot-val text-cyan">— m</span>
+            </div>
+            <div class="slot-canvas"><canvas id="chart-alt"></canvas></div>
+          </div>
+          <div class="dash-chart-slot hero-secondary">
+            <div class="slot-head">
+              <span class="slot-title"><i class="dot dot-amber"></i>Descent Velocity</span>
+              <span id="hdr-descent" class="slot-val text-amber">— m/s</span>
+            </div>
+            <div class="slot-canvas"><canvas id="chart-descent"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Lower Atmospheric & CO2 Row (4 Borderless Floating Dark Cards) -->
+        <div class="dash-lower-band">
+          <div class="dash-chart-slot">
+            <div class="slot-head">
+              <span class="slot-title"><i class="dot dot-emerald"></i>Temperature &amp; Dew Point</span>
+              <span class="slot-val text-emerald"><span id="hdr-temp">—</span>° · <span id="hdr-dew">—</span>°</span>
+            </div>
+            <div class="slot-canvas"><canvas id="chart-temp"></canvas></div>
+          </div>
+
+          <div class="dash-chart-slot">
+            <div class="slot-head">
+              <span class="slot-title"><i class="dot dot-violet"></i>Barometric Pressure</span>
+              <span id="hdr-pres" class="slot-val text-violet">— hPa</span>
+            </div>
+            <div class="slot-canvas"><canvas id="chart-pres"></canvas></div>
+          </div>
+
+          <div class="dash-chart-slot">
+            <div class="slot-head">
+              <span class="slot-title"><i class="dot dot-sky"></i>Relative Humidity</span>
+              <span id="hdr-hum" class="slot-val text-sky">— %</span>
+            </div>
+            <div class="slot-canvas"><canvas id="chart-hum"></canvas></div>
+          </div>
+
+          <div class="dash-chart-slot co2-slot">
+            <div class="slot-head">
+              <span class="slot-title"><i class="dot dot-lime"></i>Carbon Dioxide (CO₂)</span>
+              <span id="hdr-co2" class="slot-val text-lime">— ppm</span>
+            </div>
+            <div class="slot-canvas"><canvas id="chart-co2"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== OVERLAY VIEW: TELEMETRY LOG TABLE ========== -->
+    <section id="overlay-log" class="overlay-pane hidden">
+      <div class="overlay-glass full-pane">
+        <div class="pane-head">
+          <span class="pane-title"><i class="dot dot-cyan"></i>Live Telemetry Stream (Latest 80 Packets)</span>
+          <span id="log-count-badge" class="pane-coords">0 rows</span>
+        </div>
+        <div class="pane-body table-body">
+          <table class="pkt-table">
+            <thead>
+              <tr>
+                <th>PID</th>
+                <th>MET (s)</th>
+                <th>ALT (m)</th>
+                <th>DESC (m/s)</th>
+                <th>TEMP (°C)</th>
+                <th>DEW (°C)</th>
+                <th>PRES (hPa)</th>
+                <th>HUM (%)</th>
+                <th>CO₂ (ppm)</th>
+                <th>BATT (V)</th>
+                <th>RSSI</th>
+              </tr>
+            </thead>
+            <tbody id="pkt-tbody">
+              <tr><td colspan="11" class="empty-row">Waiting for telemetry packets…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

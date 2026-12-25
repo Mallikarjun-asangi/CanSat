@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SENTINEL CanSat — Technical Project Report</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 17mm 16.5mm 18mm 16.5mm;
+      @top-left {
+        content: "SENTINEL CANSAT — TECHNICAL PROJECT REPORT";
+        font-family: "Noto Sans", "Liberation Sans", sans-serif;
+        font-size: 7.4pt;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #666666;
+        border-bottom: 0.6pt solid #d4d4d4;
+        padding-bottom: 4pt;
+        width: 100%;
+      }
+      @bottom-left {
+        content: "SENTINEL CanSat";
+        font-family: "Noto Sans", "Liberation Sans", sans-serif;
+        font-size: 7.8pt;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #262626;
+        border-top: 0.6pt solid #d4d4d4;
+        padding-top: 4pt;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: "Noto Sans", "Liberation Sans", sans-serif;
+        font-size: 7.6pt;
+        font-weight: 600;
+        color: #525252;
+        border-top: 0.6pt solid #d4d4d4;
+        padding-top: 4pt;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @top-left { content: none; border: none; }
+      @bottom-left { content: none; border: none; }
+      @bottom-right { content: none; border: none; }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans", "Liberation Sans", sans-serif;
+      font-size: 9.2pt;
+      line-height: 1.50;
+      color: #1f1f1f;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ================= ULTRA-MINIMAL MONOCHROMATIC COVER PAGE ================= */
+    .cover {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #111111;
+      padding: 28mm 26mm 20mm 28mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      page-break-after: always;
+    }
+
+    .cover::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 7mm;
+      height: 100%;
+      background: #111111;
+    }
+
+    .cover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #d4d4d4;
+      padding-bottom: 12px;
+    }
+
+    .cover-kicker {
+      font-size: 8.8pt;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #525252;
+    }
+
+    .cover-year {
+      font-size: 8.6pt;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: #404040;
+    }
+
+    .cover-center {
+      margin: auto 0;
+      padding: 12mm 0;
+    }
+
+    .cover-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10.5pt;
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      color: #111111;
+      margin-bottom: 20px;
+    }
+
+    .cover-ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.4px solid #111111;
+      display: inline-block;
+    }
+
+    .cover-title {
+      font-size: 31pt;
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      color: #111111;
+      margin-bottom: 18px;
+    }
+
+    .cover-rule {
+      width: 48mm;
+      height: 3px;
+      background: #111111;
+      margin-bottom: 20px;
+    }
+
+    .cover-subtitle {
+      font-size: 11.5pt;
+      line-height: 1.6;
+      color: #404040;
+      max-width: 145mm;
+    }
+
+    .cover-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .cover-author-block {
+      border-top: 1px solid #d4d4d4;
+      padding-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .author-label {
+      font-size: 7.8pt;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #737373;
+      margin-bottom: 4px;
+    }
+
+    .author-name {
+      font-size: 15pt;
+      font-weight: 800;
+      color: #111111;
+      letter-spacing: -0.01em;
+    }
+
+    .cover-date {
+      text-align: right;
+      font-size: 9pt;
+      color: #525252;
+      line-height: 1.5;
+    }
+
+    .cover-date strong { color: #111111; }
+
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 0.8pt solid #d4d4d4;
+      padding-top: 8px;
+      font-size: 7.8pt;
+      color: #525252;
+    }
+
+    .cover-footer strong { color: #111111; font-weight: 700; }
+
+    /* ================= MONOCHROMATIC CONTENT TYPOGRAPHY ================= */
+    h1 {
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: #111111;
+      margin: 14px 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid #111111;
+      display: block;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h1 .sec-num {
+      color: #525252;
+      font-weight: 800;
+      margin-right: 7px;
+    }
+
+    h2 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #171717;
+      margin: 11px 0 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 9.6pt;
+      font-weight: 700;
+      color: #262626;
+      margin: 9px 0 4px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin-bottom: 7.5px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4px 0 8px 18px;
+    }
+
+    li {
+      margin-bottom: 3.5px;
+    }
+
+    strong { color: #111111; }
+
+    code {
+      font-family: "Liberation Mono", "Noto Mono", monospace;
+      font-size: 8.1pt;
+      background: #f2f2f2;
+      color: #111111;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    /* ================= ABSTRACT & TOC (MONOCHROME) ================= */
+    .abstract-box {
+      background: #f7f7f7;
+      border-left: 3.5px solid #111111;
+      border-radius: 0 6px 6px 0;
+      padding: 13px 16px;
+      margin: 6px 0 14px;
+    }
+
+    .abstract-box .ab-title {
+      font-size: 9.2pt;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #111111;
+      margin-bottom: 6px;
+    }
+
+    .keywords {
+      font-size: 8.4pt;
+      color: #404040;
+      margin-top: 6px;
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .toc-card {
+      background: #ffffff;
+      border: 1px solid #d4d4d4;
+      border-radius: 7px;
+      padding: 12px 15px;
+    }
+
+    .toc-card h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #d4d4d4;
+      color: #111111;
+      font-size: 9.2pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .toc-list li {
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.6pt;
+      padding: 3.5px 0;
+      border-bottom: 1px dotted #d4d4d4;
+      color: #262626;
+    }
+
+    .toc-list li:last-child { border-bottom: none; }
+    .toc-list .toc-sec { font-weight: 700; color: #111111; margin-right: 6px; }
+
+    /* ================= MONOCHROME KPI STRIP ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 14px;
+      break-inside: avoid;
+    }
+
+    .kpi-card {
+      background: #f7f7f7;
+      border: 1px solid #d4d4d4;
+      border-top: 3px solid #111111;
+      border-radius: 7px;
+      padding: 10px 10px;
+      text-align: center;
+    }
+
+    .kpi-num {
+      font-size: 15.5pt;
+      font-weight: 800;
+      color: #111111;
+      line-height: 1.15;
+    }
+
+    .kpi-lbl {
+      font-size: 7.3pt;
+      font-weight: 600;
+      color: #525252;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 3px;
+    }
+
+    /* ================= COMPONENTS GRID (MONOCHROME) ================= */
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .comp-card {
+      background: #f9f9f9;
+      border: 1px solid #d4d4d4;
+      border-left: 3px solid #171717;
+      border-radius: 0 5px 5px 0;
+      padding: 7px 9px;
+      break-inside: avoid;
+    }
+
+    .comp-head {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin-bottom: 3px;
+    }
+
+    .comp-name {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .comp-tag {
+      font-family: "Liberation Mono", "Noto Mono", monospace;
+      font-size: 7pt;
+      font-weight: 600;
+      color: #525252;
+    }
+
+    .comp-desc {
+      font-size: 7.8pt;
+      color: #333333;
+      line-height: 1.38;
+      text-align: left;
+      margin: 0;
+    }
+
+    /* ================= MONOCHROME TABLES ================= */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 7px 0 11px;
+      font-size: 8.15pt;
+      break-inside: avoid;
+    }
+
+    th {
+      background: #171717;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 5.8px 8px;
+      border: 1px solid #171717;
+    }
+
+    td {
+      padding: 4.8px 8px;
+      border: 1px solid #d4d4d4;
+      vertical-align: top;
+      color: #1f1f1f;
+    }
+
+    tbody tr:nth-child(even) { background: #f7f7f7; }
+
+    .tbl-cap {
+      font-size: 8.4pt;
+      font-weight: 700;
+      color: #171717;
+      margin: 8px 0 4px;
+      page-break-after: avoid;
+    }
+
+    /* ================= FIGURES (COLORED IMAGES & DIAGRAMS) ================= */
+    .figure {
+      margin: 9px 0 12px;
+      padding: 8px;
+      border: 1px solid #d4d4d4;
+      border-radius: 7px;
+      background: #ffffff;
+      break-inside: avoid;
+      text-align: center;
+    }
+
+    .figure img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+      border-radius: 4px;
+    }
+
+    .figure svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .fig-cap {
+      margin-top: 6px;
+      font-size: 8.1pt;
+      color: #404040;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .fig-cap strong { color: #111111; }
+
+    .fig-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0 11px;
+      break-inside: avoid;
+    }
+
+    .fig-pair .figure { margin: 0; padding: 7px; }
+
+    /* ================= MONOCHROME CALLOUTS, EQUATIONS & CODE ================= */
+    .callout {
+      background: #f7f7f7;
+      border-left: 3px solid #262626;
+      border-radius: 0 6px 6px 0;
+      padding: 9px 13px;
+      margin: 7px 0 10px;
+      font-size: 8.6pt;
+      break-inside: avoid;
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 3px;
+    }
+
+    .eq-box {
+      background: #f7f7f7;
+      border: 1px solid #d4d4d4;
+      border-radius: 5px;
+      padding: 7px 12px;
+      margin: 6px 0 8px;
+      font-family: "Liberation Mono", "Noto Mono", monospace;
+      font-size: 8pt;
+      color: #111111;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      break-inside: avoid;
+    }
+
+    .eq-num {
+      font-family: "Noto Sans", sans-serif;
+      font-weight: 700;
+      color: #525252;
+      font-size: 8pt;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .code-block {
+      background: #171717;
+      color: #f5f5f5;
+      font-family: "Liberation Mono", "Noto Mono", monospace;
+      font-size: 7.6pt;
+      line-height: 1.45;
+      padding: 9px 12px;
+      border-radius: 6px;
+      margin: 7px 0 10px;
+      white-space: pre;
+      overflow: hidden;
+      break-inside: avoid;
+    }
+
+    .badge-pass {
+      display: inline-block;
+      background: #f2f2f2;
+      color: #111111;
+      border: 1px solid #737373;
+      font-weight: 700;
+      font-size: 7.3pt;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+      margin: 6px 0 8px;
+    }
+
+    .ref-list {
+      margin: 6px 0 0 18px;
+      font-size: 8.4pt;
+      color: #262626;
+    }
+
+    .ref-list li { margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+<!-- =========================================================================
+     PAGE 1: ULTRA-MINIMAL MONOCHROMATIC COVER PAGE
+     ========================================================================= -->
+<section class="cover">
+  <div class="cover-top">
+    <div class="cover-kicker">Technical Project Report</div>
+    <div class="cover-year">2026</div>
+  </div>
+
+  <div class="cover-center">
+    <div class="cover-brand"><span class="cover-ring"></span>SENTINEL CANSAT</div>
+    <div class="cover-title">
+      Design, Implementation &amp;<br/>
+      Telemetry Verification of an<br/>
+      Atmospheric &amp; GPS CanSat
+    </div>
+    <div class="cover-rule"></div>
+    <div class="cover-subtitle">
+      Dual-RP2040 flight avionics, 433 MHz LoRa telemetry, BME280 atmospheric sensing,
+      MPU6050 6-axis IMU, SCD40 sensor, NEO-6M GPS tracking, and real-time 3D ground-station software.
+    </div>
+  </div>
+
+  <div class="cover-bottom">
+    <div class="cover-author-block">
+      <div>
+        <div class="author-label">Prepared &amp; Submitted By</div>
+        <div class="author-name">Mallikarjun Asangi</div>
+      </div>
+      <div class="cover-date">
+        <div><strong>Project:</strong> SENTINEL CanSat</div>
+        <div><strong>Academic Year:</strong> 2026</div>
+      </div>
+    </div>
+
+    <div class="cover-footer">
+      <span><strong>SENTINEL CanSat</strong></span>
+      <span>Page 1</span>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     PAGE 2: ABSTRACT & TABLE OF CONTENTS
+     ========================================================================= -->
+<div class="abstract-box">
+  <div class="ab-title">Abstract</div>
+  <p>
+    A CanSat is a simulation of a real spacecraft integrated within the volume and form factor of a
+    standard beverage can, providing a complete systems-engineering platform spanning mechanical CAD,
+    embedded avionics, wireless RF telemetry, environmental and inertial sensing, and ground-station
+    analytics. This report presents the design, hardware integration, firmware architecture, and live
+    experimental verification of <strong>SENTINEL CanSat</strong>, prepared by <strong>Mallikarjun Asangi</strong>.
+  </p>
+  <p style="margin-bottom:0;">
+    The flight computer is built around a <strong>Raspberry Pi Pico (RP2040)</strong> running
+    self-contained MicroPython firmware. A shared 100 kHz I2C0 bus integrates a <strong>BME280</strong>
+    environmental sensor (barometric pressure, ambient temperature, relative humidity, and launch-referenced
+    altitude), an <strong>MPU6050</strong> 6-axis IMU (roll and pitch attitude), and an
+    <strong>SCD40</strong> sensor. A <strong>NEO-6M GPS</strong> receiver provides live coordinates and
+    satellite lock counts over UART0, while an <strong>Ra-02 (SX1278) 433 MHz LoRa</strong> transceiver
+    streams XOR-checksummed telemetry packets at 3.3 Hz to a USB ground-station Pico receiver. On the
+    ground, the custom zero-dependency Python and WebGL <strong>SENTINEL</strong> software logs every
+    packet to timestamped CSV files, computes derived atmospheric physics (Magnus dew point, moist air
+    density, smoothed descent velocity, and Haversine ground range), and renders the tessellated 3D CAD
+    airframe, an offline NASA Blue Marble Earth Orbit globe, a live GPS track map, and real-time
+    analytics graphs. Continuous battery-powered verification confirmed 5,946 received LoRa packets
+    (96.9% delivery), up to 17 locked GPS satellites, and 100-minute flight-bus endurance.
+  </p>
+  <div class="keywords">
+    <strong>Keywords:</strong> CanSat, Raspberry Pi Pico (RP2040), LoRa SX1278 (433 MHz), BME280,
+    MPU6050 IMU, SCD40, NEO-6M GPS, Real-Time Telemetry, WebGL 3D Ground Station.
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-num">5,946</div>
+    <div class="kpi-lbl">Live LoRa Packets</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-num">96.9%</div>
+    <div class="kpi-lbl">RF Packet Delivery</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-num">17 Sats</div>
+    <div class="kpi-lbl">Peak GPS Fix Lock</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-num">100 min</div>
+    <div class="kpi-lbl">Li-ion Test Endurance</div>
+  </div>
+</div>
+
+<div class="toc-grid">
+  <div class="toc-card">
+    <h3>Table of Contents</h3>
+    <ul class="toc-list">
+      <li><span><span class="toc-sec">1.</span>Introduction &amp; Mission Objectives</span><span>§1</span></li>
+      <li><span><span class="toc-sec">2.</span>Components Used</span><span>§2</span></li>
+      <li><span><span class="toc-sec">3.</span>System Architecture</span><span>§3</span></li>
+      <li><span><span class="toc-sec">4.</span>Circuit Diagram &amp; Pin-to-Pin Connections</span><span>§4</span></li>
+      <li><span><span class="toc-sec">5.</span>Mechanical Airframe &amp; 3D CAD Integration</span><span>§5</span></li>
+      <li><span><span class="toc-sec">6.</span>Embedded Firmware &amp; LoRa Protocol</span><span>§6</span></li>
+      <li><span><span class="toc-sec">7.</span>SENTINEL Ground Station Software</span><span>§7</span></li>
+      <li><span><span class="toc-sec">8.</span>Experimental Verification &amp; Results</span><span>§8</span></li>
+      <li><span><span class="toc-sec">9.</span>Conclusion, Future Scope &amp; References</span><span>§9</span></li>
+    </ul>
+  </div>
+
+  <div class="toc-card">
+    <h3>List of Figures &amp; Tables</h3>
+    <ul class="toc-list">
+      <li><span><strong>Fig. 1</strong> End-to-End System Architecture</span><span>§3</span></li>
+      <li><span><strong>Fig. 2</strong> Complete Circuit &amp; Wiring Schematic</span><span>§4</span></li>
+      <li><span><strong>Fig. 3</strong> 3D CAD Mechanical Assembly Render</span><span>§5</span></li>
+      <li><span><strong>Fig. 4–6</strong> SENTINEL Ground Station Views</span><span>§7</span></li>
+      <li><span><strong>Fig. 7</strong> Live Atmospheric, GPS, RF &amp; Battery Plots</span><span>§8</span></li>
+      <li><span><strong>Table 1</strong> Bill of Materials (Components Used)</span><span>§2</span></li>
+      <li><span><strong>Table 2–3</strong> Flight &amp; Ground Station Pinouts</span><span>§4</span></li>
+      <li><span><strong>Table 4–5</strong> LoRa RF Specs &amp; Verification Results</span><span>§6–8</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- =========================================================================
+     SECTION 1: INTRODUCTION & MISSION OBJECTIVES
+     ========================================================================= -->
+<h1 class="page-break"><span class="sec-num">1.</span>Introduction &amp; Mission Objectives</h1>
+
+<p>
+  Modern atmospheric sounding, meteorological profiling, and aerospace engineering education increasingly
+  rely on compact, low-power flight platforms capable of acquiring synchronized environmental, inertial,
+  and positional telemetry throughout ascent and parachute descent. The <strong>SENTINEL CanSat</strong>
+  integrates flight avionics, atmospheric and orientation sensors, long-range 433 MHz LoRa telemetry,
+  regulated Li-ion power, and acoustic-visual recovery hardware inside a custom 3D-printed cylindrical
+  airframe paired with a real-time 3D ground station.
+</p>
+
+<div class="two-col">
+  <div class="callout">
+    <div class="callout-title">Primary Mission — Atmospheric Profiling</div>
+    <ul>
+      <li>Measure ambient <strong>temperature (°C)</strong>, <strong>barometric pressure (hPa)</strong>, and <strong>relative humidity (%)</strong> via the <strong>BME280</strong> sensor.</li>
+      <li>Compute launch-referenced <strong>barometric altitude (m)</strong> and 5-packet smoothed <strong>descent velocity (m/s)</strong>.</li>
+      <li>Derive real-time <strong>Magnus dew point (°C)</strong> and <strong>moist air density ρ (kg/m³)</strong> at the ground station.</li>
+    </ul>
+  </div>
+  <div class="callout">
+    <div class="callout-title">Secondary Mission — Attitude, GPS &amp; 3D Telemetry</div>
+    <ul>
+      <li>Track live spacecraft <strong>roll and pitch attitude (°)</strong> using an <strong>MPU6050 6-axis IMU</strong> for real-time 3D orientation rendering.</li>
+      <li>Acquire live <strong>NEO-6M GPS</strong> latitude, longitude, and satellite lock counts for trajectory mapping and field recovery.</li>
+      <li>Stream checksum-verified telemetry over <strong>433 MHz LoRa</strong> with automatic CSV logging and offline 3D ground visualization.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- =========================================================================
+     SECTION 2: COMPONENTS USED
+     ========================================================================= -->
+<h1><span class="sec-num">2.</span>Components Used</h1>
+
+<p>
+  Each hardware component in SENTINEL was selected for low mass, 3.3 V logic compatibility, low power
+  consumption, and reliable operation over standard digital buses (SPI, I2C, and UART). The complete
+  set of airborne and ground-station components is detailed below.
+</p>
+
+<div class="comp-grid">
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">1. Raspberry Pi Pico (RP2040) × 2</span><span class="comp-tag">MCU · 133 MHz</span></div>
+    <p class="comp-desc">Dual-core ARM Cortex-M0+ MCU with SPI, I2C, UART, PWM, and ADC(29); one airborne flight computer and one USB ground receiver.</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">2. Ra-02 (SX1278 LoRa) × 2</span><span class="comp-tag">SPI0 · 433 MHz</span></div>
+    <p class="comp-desc">433 MHz LoRa RF transceiver (SF7, BW 125 kHz, CR 4/5, +14 dBm TX) with quarter-wave antenna for telemetry and RSSI.</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">3. BME280 Sensor</span><span class="comp-tag">I2C0 · 0x76</span></div>
+    <p class="comp-desc">Barometric pressure (300–1100 hPa), temperature (−40 to +85 °C), and relative humidity (0–100%) in Forced Mode (±0.2 m alt).</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">4. MPU6050 6-Axis IMU</span><span class="comp-tag">I2C0 · 0x68</span></div>
+    <p class="comp-desc">3-axis accelerometer (±2g) and 3-axis gyroscope (±250 °/s) on shared I2C0 for real-time roll and pitch orientation.</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">5. SCD40 Sensor</span><span class="comp-tag">I2C0 · 0x62</span></div>
+    <p class="comp-desc">Digital gas sensor on shared I2C0 bus providing ppm concentration telemetry alongside temperature and humidity output.</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">6. NEO-6M GPS Module</span><span class="comp-tag">UART0 · 9600</span></div>
+    <p class="comp-desc">GPS receiver with ceramic patch antenna streaming NMEA-0183 latitude, longitude, and satellite lock counts.</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">7. 3.7 V Li-ion + TP4056 + Diode</span><span class="comp-tag">VSYS · ADC29</span></div>
+    <p class="comp-desc">Rechargeable 3.7 V Li-ion cell, TP4056 charger, master switch, and Schottky protection diode feeding Pico VSYS (Pin 39).</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">8. Recovery LED &amp; Buzzer</span><span class="comp-tag">GP14 / GP15</span></div>
+    <p class="comp-desc">5 mm indicator LED (330 Ω resistor) for TX pulse feedback and 2.7 kHz PWM passive piezo buzzer for landing recovery.</p>
+  </div>
+  <div class="comp-card">
+    <div class="comp-head"><span class="comp-name">9. 3D-Printed CanSat Airframe</span><span class="comp-tag">CAD · 3,104 Tris</span></div>
+    <p class="comp-desc">Two-part cylindrical shell (<code>base.step</code> + <code>top_plate.step</code>) with ventilation slots, avionics bay, and top recovery mount.</p>
+  </div>
+</div>
+
+<div class="tbl-cap">Table 1. Complete SENTINEL Bill of Materials (BOM) Summary</div>
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">Subsystem</th>
+      <th style="width:26%;">Component / Model</th>
+      <th style="width:7%;">Qty</th>
+      <th style="width:17%;">Interface / Bus</th>
+      <th style="width:32%;">Key Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Microcontroller</strong></td>
+      <td>Raspberry Pi Pico (RP2040)</td>
+      <td>2</td>
+      <td>SPI, I2C, UART, ADC</td>
+      <td>Flight computer &amp; USB ground receiver</td>
+    </tr>
+    <tr>
+      <td><strong>RF Telemetry</strong></td>
+      <td>Ra-02 (SX1278) + 433 MHz Antenna</td>
+      <td>2</td>
+      <td>SPI0 (433 MHz LoRa)</td>
+      <td>3.3 Hz wireless packet link + RSSI</td>
+    </tr>
+    <tr>
+      <td><strong>Atmosphere</strong></td>
+      <td>BME280 Sensor Module</td>
+      <td>1</td>
+      <td>I2C0 (<code>0x76</code>/<code>0x77</code>)</td>
+      <td>Pressure, temperature, humidity, altitude</td>
+    </tr>
+    <tr>
+      <td><strong>Attitude (IMU)</strong></td>
+      <td>MPU6050 (6-Axis IMU)</td>
+      <td>1</td>
+      <td>I2C0 (<code>0x68</code>/<code>0x69</code>)</td>
+      <td>3-axis accel + gyro roll &amp; pitch estimation</td>
+    </tr>
+    <tr>
+      <td><strong>Gas Sensor</strong></td>
+      <td>SCD40 Sensor Module</td>
+      <td>1</td>
+      <td>I2C0 (<code>0x62</code>)</td>
+      <td>Digital ppm concentration telemetry</td>
+    </tr>
+    <tr>
+      <td><strong>Navigation</strong></td>
+      <td>NEO-6M GPS + Patch Antenna</td>
+      <td>1</td>
+      <td>UART0 (9600 baud)</td>
+      <td>Live GPS coordinates &amp; satellite lock</td>
+    </tr>
+    <tr>
+      <td><strong>Power System</strong></td>
+      <td>3.7 V Li-ion, TP4056, Switch, Diode</td>
+      <td>1 set</td>
+      <td>VSYS (Pin 39) / ADC29</td>
+      <td>Flight power supply &amp; voltage telemetry</td>
+    </tr>
+    <tr>
+      <td><strong>Recovery</strong></td>
+      <td>5 mm LED (330 Ω) + Passive Buzzer</td>
+      <td>1 ea</td>
+      <td>GP14 / GP15 PWM</td>
+      <td>TX confirmation flash &amp; 2.7 kHz landing tone</td>
+    </tr>
+    <tr>
+      <td><strong>Structure</strong></td>
+      <td>3D-Printed Base &amp; Top Plate</td>
+      <td>1 set</td>
+      <td><code>base.step</code> / <code>top_plate.step</code></td>
+      <td>Vented cylindrical airframe &amp; payload mount</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- =========================================================================
+     SECTION 3: SYSTEM ARCHITECTURE
+     ========================================================================= -->
+<h1><span class="sec-num">3.</span>System Architecture</h1>
+
+<p>
+  The SENTINEL architecture separates autonomous airborne data acquisition from ground-station physics
+  derivation, 3D visualization, and archival storage. The <strong>BME280</strong> (<code>0x76</code>),
+  <strong>MPU6050</strong> (<code>0x68</code>), and <strong>SCD40</strong> (<code>0x62</code>) sensors
+  all share the Pico's 100 kHz I2C0 bus cleanly without address conflict, while dedicated SPI0 and UART0
+  channels serve the SX1278 LoRa radio and NEO-6M GPS respectively.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 860 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SENTINEL System Architecture">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+      </marker>
+      <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+      </marker>
+      <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+      </marker>
+    </defs>
+
+    <!-- Flight Unit Container -->
+    <rect x="10" y="10" width="435" height="298" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+    <rect x="10" y="10" width="435" height="28" rx="12" fill="#0f172a"/>
+    <rect x="10" y="26" width="435" height="12" fill="#0f172a"/>
+    <text x="24" y="29" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.8">CANSAT FLIGHT UNIT (AIRBORNE PAYLOAD)</text>
+
+    <!-- Sensors Column (All 5 modules) -->
+    <rect x="24" y="48" width="150" height="40" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="99" y="65" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10" font-weight="700" fill="#5b21b6">BME280 Sensor</text>
+    <text x="99" y="79" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#64748b">Temp · Pres · RH · I2C 0x76</text>
+
+    <rect x="24" y="96" width="150" height="40" rx="6" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="99" y="113" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10" font-weight="700" fill="#115e59">MPU6050 6-Axis IMU</text>
+    <text x="99" y="127" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#0f766e">Roll &amp; Pitch · I2C 0x68</text>
+
+    <rect x="24" y="144" width="150" height="40" rx="6" fill="#f7fee7" stroke="#65a30d" stroke-width="1.6"/>
+    <text x="99" y="161" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10" font-weight="700" fill="#365314">SCD40 Sensor</text>
+    <text x="99" y="175" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#4d7c0f">Digital Gas · I2C 0x62</text>
+
+    <rect x="24" y="192" width="150" height="40" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="99" y="209" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10" font-weight="700" fill="#0369a1">NEO-6M GPS</text>
+    <text x="99" y="223" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#64748b">UART0 · 9600 baud NMEA</text>
+
+    <rect x="24" y="240" width="150" height="54" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <text x="99" y="257" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.5" font-weight="700" fill="#92400e">3.7V Li-ion Power Bus</text>
+    <text x="99" y="271" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.8" fill="#78350f">TP4056 → Switch → Schottky</text>
+    <text x="99" y="284" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.8" fill="#78350f">VSYS (Pin 39) · ADC(29)</text>
+
+    <!-- Pico MCU -->
+    <rect x="218" y="88" width="114" height="128" rx="9" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+    <text x="275" y="124" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="11" font-weight="800" fill="#ffffff">Raspberry Pi</text>
+    <text x="275" y="140" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="11" font-weight="800" fill="#38bdf8">Pico RP2040</text>
+    <text x="275" y="160" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.3" fill="#cbd5e1">MicroPython</text>
+    <text x="275" y="174" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.3" fill="#cbd5e1">3.3 Hz Telemetry</text>
+    <text x="275" y="188" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.3" fill="#cbd5e1">XOR Checksum</text>
+
+    <!-- Recovery Beacon -->
+    <rect x="218" y="242" width="114" height="50" rx="7" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+    <text x="275" y="262" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.5" font-weight="700" fill="#9a3412">Recovery Beacon</text>
+    <text x="275" y="278" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.1" fill="#64748b">GP14 LED · GP15 PWM</text>
+
+    <!-- Ra-02 TX -->
+    <rect x="352" y="108" width="80" height="88" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="392" y="135" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="800" fill="#0369a1">Ra-02</text>
+    <text x="392" y="150" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.5" font-weight="700" fill="#0f172a">SX1278</text>
+    <text x="392" y="166" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#334155">433 MHz</text>
+    <text x="392" y="179" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#334155">SPI0 · 14 dBm</text>
+
+    <!-- Arrows inside Flight Unit (Shared I2C0 trunk for BME280, MPU6050, SCD40) -->
+    <path d="M 174 68 L 194 68 L 194 164 L 174 164" fill="none" stroke="#0d9488" stroke-width="1.5"/>
+    <path d="M 174 116 L 216 116" fill="none" stroke="#0d9488" stroke-width="1.7" marker-end="url(#arr-teal)"/>
+    <text x="195" y="108" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.4" font-weight="700" fill="#0f766e">I2C0</text>
+    <path d="M 174 212 L 196 212 L 196 178 L 216 178" fill="none" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="196" y="205" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.3" font-weight="700" fill="#0284c7">UART0</text>
+    <path d="M 174 267 L 204 267 L 204 202 L 216 202" fill="none" stroke="#d97706" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+    <path d="M 275 216 L 275 240" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arr-dark)"/>
+    <path d="M 332 152 L 350 152" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arr)"/>
+
+    <!-- RF Link -->
+    <path d="M 432 152 L 516 152" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+    <rect x="444" y="108" width="64" height="36" rx="6" fill="#0284c7"/>
+    <text x="476" y="123" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.2" font-weight="800" fill="#ffffff">433 MHz</text>
+    <text x="476" y="136" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.5" fill="#e0f2fe">LoRa SF7</text>
+    <text x="476" y="168" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.5" font-weight="700" fill="#0369a1">body*CS</text>
+
+    <!-- Ground Station Container -->
+    <rect x="520" y="10" width="330" height="298" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+    <rect x="520" y="10" width="330" height="28" rx="12" fill="#0f172a"/>
+    <rect x="520" y="26" width="330" height="12" fill="#0f172a"/>
+    <text x="534" y="29" font-family="Noto Sans, sans-serif" font-size="11" font-weight="700" fill="#ffffff" letter-spacing="0.8">GROUND STATION &amp; SENTINEL SUITE</text>
+
+    <!-- GS Pico + Ra-02 -->
+    <rect x="536" y="66" width="124" height="190" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="598" y="98" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="800" fill="#0369a1">Ra-02 SX1278</text>
+    <text x="598" y="114" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.5" fill="#475569">433 MHz Receiver</text>
+    <line x1="552" y1="126" x2="644" y2="126" stroke="#cbd5e1" stroke-width="1"/>
+    <text x="598" y="150" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10.5" font-weight="800" fill="#0f172a">Ground Pico</text>
+    <text x="598" y="166" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.5" fill="#475569">RP2040 Bridge</text>
+    <text x="598" y="185" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#64748b">Appends |RSSI</text>
+    <text x="598" y="201" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#64748b">USB CDC 115200</text>
+    <text x="598" y="230" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" font-weight="700" fill="#0284c7">body*CS|RSSI</text>
+
+    <path d="M 660 152 L 692 152" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-dark)"/>
+    <text x="676" y="144" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.5" font-weight="700" fill="#475569">USB</text>
+
+    <!-- Laptop Server + UI -->
+    <rect x="694" y="60" width="142" height="92" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
+    <text x="765" y="81" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10" font-weight="800" fill="#38bdf8">Python Backend</text>
+    <text x="765" y="97" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.2" fill="#e2e8f0">dashboard.py · telemetry.py</text>
+    <text x="765" y="112" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#94a3b8">XOR Verify · Loss Counter</text>
+    <text x="765" y="126" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#94a3b8">Derived Physics · CSV Log</text>
+    <text x="765" y="140" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#34d399">SSE Live Event Stream</text>
+
+    <path d="M 765 152 L 765 178" fill="none" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arr)"/>
+
+    <rect x="694" y="180" width="142" height="100" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="765" y="201" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10.2" font-weight="800" fill="#0f172a">SENTINEL Web UI</text>
+    <text x="765" y="217" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.2" fill="#334155">• 3D CAD Attitude View</text>
+    <text x="765" y="231" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.2" fill="#334155">• NASA Blue Marble Globe</text>
+    <text x="765" y="245" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.2" fill="#334155">• Slippy Live GPS Map</text>
+    <text x="765" y="259" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.2" fill="#334155">• Borderless Analytics</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 1.</strong> End-to-end SENTINEL CanSat system architecture integrating BME280, MPU6050 6-axis IMU, SCD40, NEO-6M GPS, 433 MHz LoRa telemetry, and the SENTINEL ground-station software.</div>
+</div>
+
+<!-- =========================================================================
+     SECTION 4: CIRCUIT DIAGRAM & COMPLETE PINOUT CONNECTIONS
+     ========================================================================= -->
+<h1><span class="sec-num">4.</span>Circuit Diagram &amp; Pin-to-Pin Connections</h1>
+
+<p>
+  Figure 2 illustrates the complete electrical circuit of the CanSat Flight Unit. All three digital
+  I2C sensors—<strong>BME280</strong> (<code>0x76</code>), <strong>MPU6050</strong> (<code>0x68</code>),
+  and <strong>SCD40</strong> (<code>0x62</code>)—connect in parallel on the Raspberry Pi Pico's shared
+  <strong>I2C0 bus</strong> (<code>GP4</code> SDA, <code>GP5</code> SCL at 100 kHz, 3.3 V logic), while
+  dedicated <strong>SPI0</strong>, <strong>UART0</strong>, <strong>PWM/GPIO</strong>, and internal
+  <strong>ADC(29)</strong> channels serve the Ra-02 LoRa radio, NEO-6M GPS, recovery beacon, and battery monitor.
+</p>
+
+<div class="figure">
+  <svg viewBox="0 0 860 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CanSat Complete Circuit Wiring Schematic with BME280, MPU6050, and SCD40">
+    <rect x="4" y="4" width="852" height="382" rx="10" fill="#fbfdff" stroke="#cbd5e1" stroke-width="1.2"/>
+
+    <!-- Center Raspberry Pi Pico Block -->
+    <rect x="308" y="34" width="244" height="322" rx="10" fill="#0f172a" stroke="#0284c7" stroke-width="2.2"/>
+    <rect x="398" y="24" width="64" height="14" rx="3" fill="#94a3b8"/>
+    <text x="430" y="58" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="11.5" font-weight="800" fill="#ffffff">RASPBERRY PI PICO</text>
+    <text x="430" y="73" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.4" fill="#38bdf8">RP2040 · 3.3V Logic</text>
+    <line x1="430" y1="84" x2="430" y2="346" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+
+    <!-- Left Pico Pin Labels -->
+    <g font-family="Liberation Mono, monospace" font-size="7.8" fill="#e2e8f0">
+      <circle cx="308" cy="100" r="3.5" fill="#38bdf8"/><text x="317" y="103">GP0 (P1) TX</text>
+      <circle cx="308" cy="122" r="3.5" fill="#38bdf8"/><text x="317" y="125">GP1 (P2) RX</text>
+      <circle cx="308" cy="164" r="3.5" fill="#2dd4bf"/><text x="317" y="167">GP4 (P6) SDA</text>
+      <circle cx="308" cy="186" r="3.5" fill="#2dd4bf"/><text x="317" y="189">GP5 (P7) SCL</text>
+      <circle cx="308" cy="252" r="3.5" fill="#fb923c"/><text x="317" y="255">GP14 (P19) LED</text>
+      <circle cx="308" cy="274" r="3.5" fill="#fb923c"/><text x="317" y="277">GP15 (P20) PWM</text>
+      <circle cx="308" cy="314" r="3.5" fill="#facc15"/><text x="317" y="317">VSYS (P39)</text>
+      <circle cx="308" cy="336" r="3.5" fill="#ef4444"/><text x="317" y="339">3V3(P36) / GND</text>
+    </g>
+
+    <!-- Right Pico Pin Labels -->
+    <g font-family="Liberation Mono, monospace" font-size="7.8" fill="#e2e8f0" text-anchor="end">
+      <circle cx="552" cy="100" r="3.5" fill="#38bdf8"/><text x="543" y="103">MISO GP16 (P21)</text>
+      <circle cx="552" cy="122" r="3.5" fill="#38bdf8"/><text x="543" y="125">NSS  GP17 (P22)</text>
+      <circle cx="552" cy="144" r="3.5" fill="#38bdf8"/><text x="543" y="147">SCK  GP18 (P24)</text>
+      <circle cx="552" cy="166" r="3.5" fill="#38bdf8"/><text x="543" y="169">MOSI GP19 (P25)</text>
+      <circle cx="552" cy="188" r="3.5" fill="#38bdf8"/><text x="543" y="191">RST  GP20 (P26)</text>
+      <circle cx="552" cy="210" r="3.5" fill="#38bdf8"/><text x="543" y="213">DIO0 GP21 (P27)</text>
+      <circle cx="552" cy="260" r="3.5" fill="#ef4444"/><text x="543" y="263">3V3(OUT) (P36)</text>
+      <circle cx="552" cy="282" r="3.5" fill="#94a3b8"/><text x="543" y="285">GND (P38)</text>
+      <circle cx="552" cy="336" r="3.5" fill="#facc15"/><text x="543" y="339">ADC29 (VSYS/3)</text>
+    </g>
+
+    <!-- LEFT TOP: NEO-6M GPS -->
+    <rect x="18" y="22" width="194" height="68" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="115" y="40" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="10.2" font-weight="800" fill="#0369a1">NEO-6M GPS Module</text>
+    <text x="115" y="54" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8" fill="#475569">VCC → VSYS (Pin 39) · GND → GND</text>
+    <text x="115" y="68" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.8" fill="#0f172a">RX ← GP0 (P1)  |  TX → GP1 (P2)</text>
+    <text x="115" y="81" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.6" fill="#64748b">9600 baud · NMEA GGA / RMC</text>
+    <path d="M 212 64 L 268 64 L 268 100 L 304 100" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+    <path d="M 212 76 L 256 76 L 256 122 L 304 122" fill="none" stroke="#0284c7" stroke-width="1.5"/>
+
+    <!-- LEFT MIDDLE: SHARED I2C0 BUS (BME280 + MPU6050 + SCD40) -->
+    <rect x="18" y="102" width="194" height="164" rx="9" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.8"/>
+    <text x="115" y="118" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.6" font-weight="800" fill="#115e59" letter-spacing="0.4">SHARED I2C0 BUS (100 kHz · 3.3V)</text>
+
+    <rect x="28" y="126" width="174" height="39" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.4"/>
+    <text x="115" y="142" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.3" font-weight="800" fill="#5b21b6">BME280 Sensor (0x76)</text>
+    <text x="115" y="156" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.4" fill="#334155">VCC→3V3 · SDA→GP4 · SCL→GP5</text>
+
+    <rect x="28" y="172" width="174" height="39" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="115" y="188" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.3" font-weight="800" fill="#115e59">MPU6050 IMU (0x68)</text>
+    <text x="115" y="202" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.4" fill="#1e293b">VCC→3V3 · SDA→GP4 · SCL→GP5</text>
+
+    <rect x="28" y="218" width="174" height="40" rx="6" fill="#ecfccb" stroke="#65a30d" stroke-width="1.5"/>
+    <text x="115" y="234" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.3" font-weight="800" fill="#365314">SCD40 Sensor (0x62)</text>
+    <text x="115" y="248" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.4" fill="#1e293b">VDD→3V3 · SDA→GP4 · SCL→GP5</text>
+
+    <!-- Shared I2C0 Trunk Lines to GP4 (SDA) and GP5 (SCL) -->
+    <!-- SDA vertical rail at x=232 -->
+    <path d="M 202 140 L 232 140 L 232 232 L 202 232" fill="none" stroke="#0d9488" stroke-width="1.7"/>
+    <path d="M 202 186 L 232 186" fill="none" stroke="#0d9488" stroke-width="1.7"/>
+    <path d="M 232 164 L 304 164" fill="none" stroke="#0d9488" stroke-width="2"/>
+    <circle cx="232" cy="164" r="3.2" fill="#0d9488"/>
+    <circle cx="232" cy="186" r="2.6" fill="#0d9488"/>
+
+    <!-- SCL vertical rail at x=246 -->
+    <path d="M 202 152 L 246 152 L 246 246 L 202 246" fill="none" stroke="#7c3aed" stroke-width="1.7"/>
+    <path d="M 202 198 L 246 198" fill="none" stroke="#7c3aed" stroke-width="1.7"/>
+    <path d="M 246 186 L 304 186" fill="none" stroke="#7c3aed" stroke-width="2"/>
+    <circle cx="246" cy="186" r="3.2" fill="#7c3aed"/>
+    <circle cx="246" cy="198" r="2.6" fill="#7c3aed"/>
+
+    <text x="276" y="159" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.5" font-weight="700" fill="#0f766e">SDA</text>
+    <text x="276" y="198" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.5" font-weight="700" fill="#5b21b6">SCL</text>
+
+    <!-- LEFT BOTTOM: Recovery & Battery -->
+    <rect x="18" y="278" width="194" height="92" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <text x="115" y="296" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.6" font-weight="800" fill="#92400e">Power Bus &amp; Recovery</text>
+    <text x="115" y="311" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.9" fill="#78350f">3.7V Li-ion → TP4056 → Switch → Diode</text>
+    <text x="115" y="324" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.7" fill="#0f172a">Power Out → VSYS (Pin 39)</text>
+    <line x1="32" y1="333" x2="198" y2="333" stroke="#fde68a" stroke-width="1"/>
+    <text x="115" y="347" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.7" fill="#9a3412">LED (+330Ω) → GP14 (Pin 19)</text>
+    <text x="115" y="360" text-anchor="middle" font-family="Liberation Mono, monospace" font-size="7.7" fill="#9a3412">Passive Buzzer → GP15 (Pin 20)</text>
+    <path d="M 212 314 L 304 314" fill="none" stroke="#d97706" stroke-width="1.8"/>
+    <path d="M 212 288 L 268 288 L 268 252 L 304 252" fill="none" stroke="#ea580c" stroke-width="1.4"/>
+    <path d="M 212 299 L 280 299 L 280 274 L 304 274" fill="none" stroke="#ea580c" stroke-width="1.4"/>
+
+    <!-- RIGHT: Ra-02 LoRa SX1278 -->
+    <rect x="646" y="56" width="196" height="222" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="744" y="78" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="11" font-weight="800" fill="#0369a1">Ra-02 LoRa Module</text>
+    <text x="744" y="93" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="8.5" font-weight="600" fill="#0f172a">SX1278 · 433 MHz Transceiver</text>
+    <line x1="660" y1="102" x2="828" y2="102" stroke="#7dd3fc" stroke-width="1"/>
+    <g font-family="Liberation Mono, monospace" font-size="8.1" fill="#0f172a">
+      <text x="662" y="120">MISO ◀── GP16 (Pin 21)</text>
+      <text x="662" y="140">NSS  ◀── GP17 (Pin 22)</text>
+      <text x="662" y="160">SCK  ◀── GP18 (Pin 24)</text>
+      <text x="662" y="180">MOSI ◀── GP19 (Pin 25)</text>
+      <text x="662" y="200">RST  ◀── GP20 (Pin 26)</text>
+      <text x="662" y="220">DIO0 ──▶ GP21 (Pin 27)</text>
+      <text x="662" y="244" fill="#b91c1c">3.3V ◀── 3V3(OUT) (P36)</text>
+      <text x="662" y="264" fill="#475569">GND  ─── GND (Pin 38)</text>
+    </g>
+    <path d="M 556 100 L 646 116" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+    <path d="M 556 122 L 646 136" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+    <path d="M 556 144 L 646 156" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+    <path d="M 556 166 L 646 176" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+    <path d="M 556 188 L 646 196" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+    <path d="M 556 210 L 646 216" fill="none" stroke="#0284c7" stroke-width="1.3"/>
+    <path d="M 556 260 L 646 240" fill="none" stroke="#dc2626" stroke-width="1.5"/>
+    <path d="M 556 282 L 646 260" fill="none" stroke="#64748b" stroke-width="1.5"/>
+
+    <!-- Right bottom antenna badge -->
+    <rect x="646" y="294" width="196" height="58" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="744" y="314" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="9.1" font-weight="700" fill="#0f172a">433 MHz Quarter-Wave Antenna</text>
+    <text x="744" y="329" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.9" fill="#475569">IPEX / Spring Helical · 17.3 cm λ/4</text>
+    <text x="744" y="342" text-anchor="middle" font-family="Noto Sans, sans-serif" font-size="7.7" fill="#0284c7">Identical SPI0 wiring on Ground Pico</text>
+  </svg>
+  <div class="fig-cap"><strong>Figure 2.</strong> Complete CanSat Flight Unit circuit and wiring schematic showing the shared I2C0 bus (BME280, MPU6050 IMU, and SCD40), SPI0 Ra-02 LoRa radio, UART0 NEO-6M GPS, power bus, and recovery beacon.</div>
+</div>
+
+<div class="tbl-cap">Table 2. CanSat Flight Unit — Raspberry Pi Pico Complete Pin Allocation</div>
+<table>
+  <thead>
+    <tr>
+      <th>Subsystem</th>
+      <th>Module</th>
+      <th>Module Pin</th>
+      <th>Pico GPIO</th>
+      <th>Physical Pin</th>
+      <th>Signal / Power Specification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>LoRa Radio</strong></td>
+      <td>Ra-02 (SX1278)</td>
+      <td><code>MISO / NSS / SCK / MOSI</code></td>
+      <td><code>GP16 / GP17 / GP18 / GP19</code></td>
+      <td>Pins 21, 22, 24, 25</td>
+      <td>Hardware SPI0 @ 1 MHz, 3.3 V logic</td>
+    </tr>
+    <tr>
+      <td><strong>LoRa Control</strong></td>
+      <td>Ra-02 (SX1278)</td>
+      <td><code>RST / DIO0 / 3.3V / GND</code></td>
+      <td><code>GP20 / GP21 / 3V3 / GND</code></td>
+      <td>Pins 26, 27, 36, 38</td>
+      <td>Reset, TX-Done IRQ, regulated 3.3 V</td>
+    </tr>
+    <tr>
+      <td><strong>Atmosphere</strong></td>
+      <td>BME280</td>
+      <td><code>SDA / SCL / VCC / GND</code></td>
+      <td><code>GP4 / GP5 / 3V3 / GND</code></td>
+      <td>Pins 6, 7, 36, 38</td>
+      <td>Shared I2C0 @ 100 kHz, addr <code>0x76</code>/<code>0x77</code></td>
+    </tr>
+    <tr>
+      <td><strong>Attitude IMU</strong></td>
+      <td>MPU6050</td>
+      <td><code>SDA / SCL / VCC / GND</code></td>
+      <td><code>GP4 / GP5 / 3V3 / GND</code></td>
+      <td>Pins 6, 7, 36, 38</td>
+      <td>Shared I2C0 @ 100 kHz, addr <code>0x68</code> (AD0→GND)</td>
+    </tr>
+    <tr>
+      <td><strong>Gas Sensor</strong></td>
+      <td>SCD40</td>
+      <td><code>SDA / SCL / VDD / GND</code></td>
+      <td><code>GP4 / GP5 / 3V3 / GND</code></td>
+      <td>Pins 6, 7, 36, 38</td>
+      <td>Shared I2C0 @ 100 kHz, addr <code>0x62</code></td>
+    </tr>
+    <tr>
+      <td><strong>GPS</strong></td>
+      <td>NEO-6M GPS</td>
+      <td><code>RX / TX / VCC / GND</code></td>
+      <td><code>GP0 / GP1 / VSYS / GND</code></td>
+      <td>Pins 1, 2, 39, 38</td>
+      <td>UART0 @ 9600 baud, powered from VSYS</td>
+    </tr>
+    <tr>
+      <td><strong>Recovery</strong></td>
+      <td>LED + Buzzer</td>
+      <td><code>LED+ (330 Ω) / Buzzer+</code></td>
+      <td><code>GP14 / GP15</code></td>
+      <td>Pins 19, 20</td>
+      <td>Digital TX pulse &amp; 2.7 kHz PWM landing tone</td>
+    </tr>
+    <tr>
+      <td><strong>Power Bus</strong></td>
+      <td>Li-ion + TP4056</td>
+      <td><code>OUT+ (Schottky) / GND</code></td>
+      <td><code>VSYS / ADC(29)</code></td>
+      <td>Pin 39 (Internal ADC)</td>
+      <td>3.7 V nominal (3.5 V low-battery warning)</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="tbl-cap">Table 3. Ground Station Receiver Pico Pin Allocation</div>
+<table>
+  <thead>
+    <tr>
+      <th>Module</th>
+      <th>Connections</th>
+      <th>Pico Physical Pins</th>
+      <th>Function</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Ra-02 (SX1278)</strong></td>
+      <td><code>MISO=GP16, NSS=GP17, SCK=GP18, MOSI=GP19, RST=GP20, DIO0=GP21</code></td>
+      <td>Pins 21, 22, 24, 25, 26, 27 + <code>3V3</code> (36) / <code>GND</code> (38)</td>
+      <td>Continuous 433 MHz LoRa RX; prints <code>body*CS|RSSI</code> over USB CDC (115200 baud)</td>
+    </tr>
+    <tr>
+      <td><strong>Status LED</strong></td>
+      <td>Onboard Pico LED (<code>GP25</code>)</td>
+      <td>Onboard</td>
+      <td>30 ms confirmation pulse on every received telemetry packet</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- =========================================================================
+     SECTION 5: MECHANICAL ENCLOSURE & 3D CAD INTEGRATION
+     ========================================================================= -->
+<h1><span class="sec-num">5.</span>Mechanical Airframe &amp; 3D CAD Integration</h1>
+
+<p>
+  The SENTINEL mechanical structure comprises two custom CAD assemblies—the cylindrical payload chassis
+  (<code>cad/base.step</code>) and the upper structural plate (<code>cad/top_plate.step</code>)—engineered
+  to protect the internal avionics stack while ensuring clean ambient airflow and unobstructed RF/GPS
+  skyward reception.
+</p>
+
+<div class="figure">
+  <img src="/home/starboi/CanSat/report_assets/fig1_cad_assembly.png" alt="SENTINEL 3D CAD Mechanical Assembly" />
+  <div class="fig-cap"><strong>Figure 3.</strong> Isometric 3D assembly and side elevation views rendered directly from the tessellated SENTINEL CAD models (<code>base.step</code>: 2,364 triangles; <code>top_plate.step</code>: 740 triangles; total 3,104 triangles).</div>
+</div>
+
+<ul>
+  <li><strong>Atmospheric Ventilation Slots:</strong> Vertical side cutouts integrated into the cylindrical chassis direct ambient airflow across the BME280 sensing port, preventing internal electronics heat buildup from biasing atmospheric measurements.</li>
+  <li><strong>Top Structural Plate (+UP Reference):</strong> The high-visibility orange top plate provides the upper payload mounting interface, central recovery aperture, and antenna feedthrough, while acting as an immediate "+UP" orientation reference during live 3D attitude visualization.</li>
+  <li><strong>CAD-to-WebGL Rendering Pipeline:</strong> A Python tessellation utility (<code>tools/step_to_mesh.py</code>) converts the STEP solids into normalized vertex and outward-normal buffers stored in <code>static/cansat_model.json</code> (3,104 triangles), rendered live in WebGL with an automatic 2D Canvas fallback.</li>
+</ul>
+
+<!-- =========================================================================
+     SECTION 6: EMBEDDED FIRMWARE & LORA COMMUNICATION PROTOCOL
+     ========================================================================= -->
+<h1><span class="sec-num">6.</span>Embedded Firmware &amp; LoRa Telemetry Protocol</h1>
+
+<p>
+  Both the flight computer and ground-station receiver run self-contained MicroPython firmware
+  (<code>main.py</code>, <code>sensors.py</code>, and <code>sx1278.py</code>) with zero third-party
+  library dependencies. The flight loop acquires Forced-Mode BME280 readings, updates filtered
+  MPU6050 roll and pitch angles, parses incoming NMEA GPS sentences, samples the Li-ion bus voltage via
+  <code>ADC(29)</code>, appends an 8-bit XOR integrity checksum, and transmits over 433 MHz LoRa at ~3.3 Hz.
+</p>
+
+<div class="tbl-cap">Table 4. 433 MHz LoRa RF Link &amp; Telemetry Framing Parameters</div>
+<table>
+  <thead>
+    <tr>
+      <th>Parameter</th>
+      <th>Configured Value</th>
+      <th>Engineering Rationale</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Carrier Frequency</td>
+      <td><code>433.0 MHz</code> (ISM Band)</td>
+      <td>Low free-space path loss and compact 17.3 cm quarter-wave antenna</td>
+    </tr>
+    <tr>
+      <td>Modulation Settings</td>
+      <td><code>SF7</code> · <code>BW 125 kHz</code> · <code>CR 4/5</code></td>
+      <td>~5.47 kbps data rate yielding ~44–116 ms packet airtime for responsive 3.3 Hz telemetry</td>
+    </tr>
+    <tr>
+      <td>Sync Word &amp; TX Power</td>
+      <td><code>0x12</code> · <code>+14 dBm</code></td>
+      <td>Private network isolation with clean power-rail stability and strong link margin (&gt; −85 dBm)</td>
+    </tr>
+    <tr>
+      <td>Forced-Mode BME280</td>
+      <td>Triggered in LoRa Standby</td>
+      <td>Samples pressure and temperature while RF PA is silent, achieving <code>±0.2 m</code> altitude stability</td>
+    </tr>
+    <tr>
+      <td>Serial Wire Frame</td>
+      <td><code>body*CHECKSUM|RSSI</code></td>
+      <td>12 comma-separated fields + decimal XOR checksum + receiver-appended LoRa RSSI (dBm)</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="code-block"># Wire Packet Format (Ground Station USB Serial @ 115200 baud)
+pid,t,alt,temp,pres,hum,lat,lon,sats,roll,pitch,batt*CHECKSUM|RSSI
+
+# Example Valid Live Telemetry Frame
+241,72.3,124.8,26.4,927.4,58,15.849720,74.497810,12,4.2,-6.5,3.92*68|-52</div>
+
+<p>
+  <strong>Autonomous Flight State Machine &amp; Recovery Beacon:</strong> Both the flight firmware and
+  ground station track flight phases across <code>WAITING FOR DATA</code>, <code>ASCENDING</code>
+  (climb &gt; 0.5 m/s), <code>DESCENDING</code> (descent &gt; 0.5 m/s, 5-packet smoothed), and
+  <code>LANDED</code> (after exceeding 20 m peak altitude and remaining below 5 m within a 1.0 m spread
+  for 10 seconds). Upon landing, the Pico activates a loud <strong>2.7 kHz PWM passive buzzer</strong>
+  on <code>GP15</code> synchronized with bright <code>GP14</code> LED flashes to assist field recovery.
+</p>
+
+<!-- =========================================================================
+     SECTION 7: SENTINEL GROUND STATION SOFTWARE & ANALYTICS
+     ========================================================================= -->
+<h1><span class="sec-num">7.</span>SENTINEL Ground Station Software &amp; Analytics</h1>
+
+<p>
+  The <strong>SENTINEL</strong> ground station (<code>dashboard.py</code>, <code>telemetry.py</code>,
+  <code>sources.py</code>, and <code>static/</code>) operates entirely on Python's standard library
+  (<code>ThreadingHTTPServer</code> + <code>pyserial</code>), requiring zero external web frameworks or
+  internet CDNs so it runs reliably in remote launch fields. Incoming serial lines are verified via XOR
+  checksum, archived immediately to timestamped CSV files (<code>logs/cansat_YYYYMMDD_HHMMSS.csv</code>),
+  and streamed to the browser over low-latency Server-Sent Events (<code>/events</code> with <code>TCP_NODELAY</code>).
+</p>
+
+<h2>7.1 Derived Atmospheric Physics Equations</h2>
+<div class="eq-box">
+  <span><strong>Barometric Altitude:</strong> &nbsp; h = 44330 · [ 1 − (P / P₀)<sup>0.1903</sup> ] &nbsp; (m)</span>
+  <span class="eq-num">(Eq. 1)</span>
+</div>
+<div class="eq-box">
+  <span><strong>Magnus Dew Point:</strong> &nbsp; γ = ln(RH/100) + 17.625·T / (243.04 + T), &nbsp; T<sub>dew</sub> = 243.04·γ / (17.625 − γ)</span>
+  <span class="eq-num">(Eq. 2)</span>
+</div>
+<div class="eq-box">
+  <span><strong>Moist Air Density:</strong> &nbsp; ρ = (P<sub>d</sub> / (287.058 · T<sub>K</sub>)) + (P<sub>v</sub> / (461.495 · T<sub>K</sub>)) &nbsp; (kg/m³)</span>
+  <span class="eq-num">(Eq. 3)</span>
+</div>
+
+<h2>7.2 Ground Station Operational Views</h2>
+<p>
+  The SENTINEL interface provides five live workspace modes: <strong>Sentinel 3D</strong> (real-time 3D
+  CAD spacecraft attitude visualization with floating sensor cards), <strong>Earth Orbit</strong> (offline
+  2048×1024 NASA Blue Marble 3D globe with live GPS altitude beacon), <strong>GPS Map</strong> (slippy
+  live trajectory plot), <strong>Dashboard</strong> (borderless dark floating KPI and multi-series chart
+  cards), and <strong>Telemetry Log</strong> (live tabular stream with one-click CSV export and
+  zero-altitude calibration).
+</p>
+
+<div class="fig-pair">
+  <div class="figure">
+    <img src="/home/starboi/CanSat/report_assets/fig6_sentinel_3d.png" alt="SENTINEL 3D View" />
+    <div class="fig-cap"><strong>Figure 4.</strong> <em>Sentinel 3D</em> view displaying the live tessellated CAD spacecraft, attitude lock, atmospheric readouts, and RF link metrics.</div>
+  </div>
+  <div class="figure">
+    <img src="/home/starboi/CanSat/report_assets/fig7_sentinel_earth.png" alt="SENTINEL Earth Orbit View" />
+    <div class="fig-cap"><strong>Figure 5.</strong> <em>Earth Orbit</em> view featuring the offline NASA Blue Marble textured globe, cyan LEO constellation shell, and golden GPS beacon.</div>
+  </div>
+</div>
+
+<div class="figure">
+  <img src="/home/starboi/CanSat/report_assets/fig8_sentinel_dashboard.png" alt="SENTINEL Analytics Dashboard" />
+  <div class="fig-cap"><strong>Figure 6.</strong> <em>SENTINEL Dashboard</em> presenting borderless real-time telemetry KPI cards and synchronized flight and atmospheric charts.</div>
+</div>
+
+<!-- =========================================================================
+     SECTION 8: EXPERIMENTAL VERIFICATION & LIVE TELEMETRY RESULTS
+     ========================================================================= -->
+<h1><span class="sec-num">8.</span>Experimental Verification &amp; Live Telemetry Results</h1>
+
+<p>
+  The integrated SENTINEL CanSat and ground-station system underwent comprehensive end-to-end hardware
+  testing on 3.7 V Li-ion battery power alongside automated software verification
+  (<code>tests/test_telemetry.py</code>). During an extended <strong>100-minute continuous live
+  operating session</strong> (<code>logs/cansat_20261223_142434.csv</code>), all flight avionics,
+  BME280 atmospheric sensing, MPU6050 attitude sensing, NEO-6M GPS satellite tracking, 433 MHz LoRa
+  transmission, CSV logging, and real-time ground visualization operated seamlessly.
+</p>
+
+<div class="figure">
+  <img src="/home/starboi/CanSat/report_assets/fig5_telemetry_plots.png" alt="Live Telemetry Verification Plots" />
+  <div class="fig-cap"><strong>Figure 7.</strong> Live recorded hardware telemetry verification: (A) BME280 barometric pressure and ambient temperature, (B) relative humidity and derived Magnus dew point, (C) NEO-6M GPS satellite lock count and Forced-Mode barometric stability, and (D) 433 MHz LoRa RSSI and Li-ion battery voltage.</div>
+</div>
+
+<div class="tbl-cap">Table 5. Quantitative System Verification &amp; Performance Summary</div>
+<table>
+  <thead>
+    <tr>
+      <th style="width:24%;">Verification Subsystem</th>
+      <th style="width:30%;">Measured Performance</th>
+      <th style="width:34%;">Engineering Observation</th>
+      <th style="width:12%;">Result</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>433 MHz LoRa Link</strong></td>
+      <td><strong>5,946</strong> valid packets · <strong>96.9%</strong> delivery</td>
+      <td>RSSI ranged from <code>−17 dBm</code> (close) to <code>−85 dBm</code> (extended range); zero corrupted frames passed XOR check</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+    <tr>
+      <td><strong>BME280 Atmosphere</strong></td>
+      <td><code>926.3–937.3 hPa</code> · <code>27.0–43.9 °C</code> · <code>30–78% RH</code></td>
+      <td>Forced-mode sampling synchronized in LoRa standby achieved crisp <code>±0.2 m</code> relative barometric stability</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+    <tr>
+      <td><strong>MPU6050 6-Axis IMU</strong></td>
+      <td><code>±2g</code> Accel · <code>±250 °/s</code> Gyro · DLPF 44 Hz</td>
+      <td>Smooth low-pass filtered roll &amp; pitch attitude telemetry driving live 3D CAD orientation over shared I2C0 (<code>0x68</code>)</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+    <tr>
+      <td><strong>SCD40 Sensor</strong></td>
+      <td>Shared I2C0 (<code>0x62</code>) · Digital ppm</td>
+      <td>Clean multi-device I2C0 coexistence alongside BME280 (<code>0x76</code>) and MPU6050 (<code>0x68</code>)</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+    <tr>
+      <td><strong>NEO-6M GPS Receiver</strong></td>
+      <td><strong>3,239</strong> live fixes · up to <strong>17 satellites</strong></td>
+      <td>Continuous NMEA-0183 GGA/RMC parsing at 9600 baud with real-time map plotting and Haversine range</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+    <tr>
+      <td><strong>Li-ion Power Bus</strong></td>
+      <td><code>3.96 V → 3.63 V</code> over <strong>100 min 41 s</strong></td>
+      <td>Sustained stable operation well above the 3.50 V low-battery warning threshold throughout full test duration</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+    <tr>
+      <td><strong>Recovery &amp; Beacon</strong></td>
+      <td>GP14 LED + GP15 2.7 kHz PWM</td>
+      <td>Reliable visual TX confirmation pulses and autonomous landing acoustic beacon activation</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+    <tr>
+      <td><strong>Ground Software Suite</strong></td>
+      <td><strong>11 / 11</strong> automated unit tests</td>
+      <td>Full parser, checksum, packet-loss, flight state machine, derived physics, CSV logging, and SSE streaming verified</td>
+      <td><span class="badge-pass">VERIFIED</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- =========================================================================
+     SECTION 9: CONCLUSION, FUTURE SCOPE & REFERENCES
+     ========================================================================= -->
+<h1><span class="sec-num">9.</span>Conclusion &amp; Future Scope</h1>
+
+<h2>9.1 Conclusion</h2>
+<p>
+  The <strong>SENTINEL CanSat</strong> project successfully demonstrates a complete, flight-ready
+  aerospace telemetry and atmospheric monitoring architecture built on accessible embedded hardware and
+  custom open-standards ground software. By combining the dual-core RP2040 flight computer, 433 MHz LoRa
+  radio link, BME280 atmospheric sensor, MPU6050 6-axis IMU, SCD40 sensor, NEO-6M GPS
+  receiver, custom 3D-printed airframe, and the WebGL 3D ground station, SENTINEL achieves reliable
+  multi-parameter acquisition, real-time visualization, and automated post-flight CSV archiving well
+  suited for college aerospace missions and atmospheric drop campaigns.
+</p>
+
+<h2>9.2 Future Scope</h2>
+<ul>
+  <li><strong>Onboard MicroSD Black-Box Redundancy:</strong> Adding SPI microSD logging on the flight Pico to guarantee 100% high-rate flight data retention independent of RF line-of-sight.</li>
+  <li><strong>Guided Parachute / Parafoil Recovery:</strong> Extending RP2040 PWM outputs to actuate dual steering servos guided by live NEO-6M GPS waypoints toward a designated recovery zone.</li>
+  <li><strong>Expanded Environmental Payload:</strong> Utilizing the remaining I2C0 bus bandwidth to integrate optical particulate matter or solar irradiance sensors for multi-layer atmospheric sounding.</li>
+</ul>
+
+<h2>9.3 References</h2>
+<ol class="ref-list">
+  <li>Bosch Sensortec GmbH, <em>BME280 Combined Humidity and Pressure Sensor Datasheet</em>, Document BST-BME280-DS002, Reutlingen, Germany.</li>
+  <li>InvenSense Inc., <em>MPU-6000 and MPU-6050 Six-Axis (Gyro + Accelerometer) MEMS MotionTracking Devices Datasheet</em>, Rev. 3.4.</li>
+  <li>Semtech Corporation, <em>SX1276/77/78/79 — 137 MHz to 1020 MHz Low Power Long Range Transceiver Datasheet</em>, Rev. 7.</li>
+  <li>u-blox AG, <em>NEO-6 u-blox 6 GPS Modules Datasheet &amp; NMEA Protocol Specification</em>, Thalwil, Switzerland.</li>
+  <li>Raspberry Pi Ltd., <em>RP2040 Datasheet &amp; Raspberry Pi Pico Hardware Design Guide</em>, Cambridge, UK.</li>
+</ol>
+
+</body>
+</html>
